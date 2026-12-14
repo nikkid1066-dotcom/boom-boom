@@ -1,0 +1,32 @@
+{
+  "name": "capture-the-world",
+  "version": "0.1.0",
+  "description": "Capture the World: daily country elimination event with a 3D globe",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node --no-warnings server/index.js",
+    "dev": "node --no-warnings server/index.js --dev",
+    "bots": "node scripts/bots.js http://localhost:3000 40",
+    "test": "node --no-warnings --test test/*.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nikkid1066-dotcom/boom-boom.git"
+  },
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/nikkid1066-dotcom/boom-boom/issues"
+  },
+  "homepage": "https://github.com/nikkid1066-dotcom/boom-boom#readme",
+  "dependencies": {
+    "flag-icons": "^7.8.0",
+    "globe.gl": "^2.46.2",
+    "i18n-iso-countries": "^7.14.0",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  }
+}
