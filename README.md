@@ -21,7 +21,7 @@ How the score, tiebreaker, scheduling and probability model work: [docs/ELIMINAT
 
 ## Run it
 
-Needs Node.js 22.13 or newer (it uses the built-in `node:sqlite`).
+Needs Node.js 22.19 or newer (it uses the built-in `node:sqlite`).
 
 ```bash
 npm install
