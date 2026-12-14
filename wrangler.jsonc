@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "capture-the-world",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Builds dist/ (the website) before every deploy.
+  "build": { "command": "node scripts/build-assets.js" },
+  "assets": { "directory": "./dist", "binding": "ASSETS", "not_found_handling": "none" },
+  "durable_objects": { "bindings": [{ "name": "GAME", "class_name": "GameDO" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameDO"] }],
+  // Safety net: the Durable Object's own alarm does the 00:00 UTC elimination; these crons re-check it.
+  "triggers": { "crons": ["0 0 * * *", "*/15 * * * *"] },
+  "observability": { "enabled": true }
+}

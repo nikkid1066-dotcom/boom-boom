@@ -423,13 +423,26 @@ document.querySelectorAll('.tabs button').forEach((b) => b.addEventListener('cli
   if (b.dataset.tab === 'history') loadHistory();
 }));
 
+// Live updates: WebSocket on Cloudflare, Server-Sent Events on the Node server.
+const handlers = {
+  state: (d) => { if (!animating) applySummary(d); },
+  elimination: (d) => queueAnnouncement(d),
+  battle: (d) => onBattle(d),
+};
 function connect() {
-  const es = new EventSource('/api/events');
-  es.addEventListener('state', (e) => { if (!animating) applySummary(JSON.parse(e.data)); });
-  es.addEventListener('elimination', (e) => queueAnnouncement(JSON.parse(e.data)));
-  es.addEventListener('battle', (e) => onBattle(JSON.parse(e.data)));
-  es.onerror = () => { es.close(); setTimeout(connect, 3000); };
+  let opened = false;
+  const ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws`);
+  ws.onopen = () => { opened = true; };
+  ws.onmessage = (e) => { const m = JSON.parse(e.data); if (handlers[m.event]) handlers[m.event](m.data); };
+  ws.onclose = () => { if (opened) setTimeout(connect, 3000); else connectSse(); };
 }
+function connectSse() {
+  const es = new EventSource('/api/events');
+  for (const [name, fn] of Object.entries(handlers)) es.addEventListener(name, (e) => fn(JSON.parse(e.data)));
+  es.onerror = () => { es.close(); setTimeout(connectSse, 3000); };
+}
+// Refresh now and then even when nothing happens (the elimination chance moves with time).
+setInterval(() => { if (!animating) api('/api/state').then(applySummary).catch(() => {}); }, 60000);
 
 // ---------- boot ----------
 (async function boot() {

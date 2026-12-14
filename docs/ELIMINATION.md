@@ -7,8 +7,8 @@ server decides who falls, and how the "elimination chance" estimate is calculate
 
 - Day *d* runs from `epoch + (d-1)·24h` to `epoch + d·24h`, where `epoch` is the UTC midnight on which
   the world was created. Every cycle therefore ends at exactly 00:00 UTC.
-- The server schedules the decision itself (`setTimeout` to the next boundary, plus a 15-second safety
-  check for sleep or clock drift). The browser only displays the countdown the server sends it.
+- The server schedules the decision itself. On Cloudflare a Durable Object alarm fires at the boundary
+  (plus a 15-minute cron safety net); on the Node server it's a `setTimeout` plus a 15-second safety check. The browser only displays the countdown the server sends it.
 - Battle statistics count only for the cycle they happened in. Territory carries over.
 
 ## Survival score (0–100)
@@ -49,7 +49,8 @@ When only one country is left it is crowned champion and eliminations stop.
 
 ## Exactly once
 
-- The decision runs in a `BEGIN IMMEDIATE` SQLite transaction, and `eliminations.day` is the primary key.
+- On Cloudflare one Durable Object handles every request in order, and each decision is a single storage
+  transaction. On the Node server the decision runs in a `BEGIN IMMEDIATE` SQLite transaction, and `eliminations.day` is the primary key.
   A second attempt for the same day, from the same or another process, finds the row and does nothing.
 - Every player action first settles any finished cycle, then checks inside its own transaction that the
   previous day has been decided. An attack that arrives one millisecond after midnight can never land

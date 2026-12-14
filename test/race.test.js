@@ -7,7 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 const cfg = require('../server/config');
-const { open } = require('../server/db');
+const { open } = require('../server/db-node');
 const { seedWorld } = require('../server/countries');
 const game = require('../server/game');
 const { clock } = require('../server/cycle');
@@ -26,7 +26,7 @@ test('concurrent processes record exactly one elimination for a day', async () =
 
   const script = `
     const cfg = require(${JSON.stringify(path.resolve(__dirname, '../server/config'))});
-    const { open } = require(${JSON.stringify(path.resolve(__dirname, '../server/db'))});
+    const { open } = require(${JSON.stringify(path.resolve(__dirname, '../server/db-node'))});
     const { processDue } = require(${JSON.stringify(path.resolve(__dirname, '../server/elimination'))});
     const db = open(${JSON.stringify(dbPath)});
     const wait = ${Date.now() + 1500} - Date.now(); 

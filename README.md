@@ -38,6 +38,27 @@ npm run bots         # in a second terminal: 40 test players fight through the p
 Development only: `bots` refuses to run with `NODE_ENV=production`, and the server refuses a cycle other
 than 24 hours in production. Don't run bots against a real game, because their battles would count.
 
+## Put it online (Cloudflare)
+
+The same game runs on Cloudflare Workers, deployed straight from this GitHub repo:
+
+- `cloudflare/worker.js` serves the website (`dist/`, built by `scripts/build-assets.js`) and sends
+  every `/api` request to one **Durable Object**. That object owns the game database (its built-in SQLite)
+  and handles requests one at a time, so there are no race conditions.
+- The Durable Object's **alarm** fires at each 00:00 UTC deadline and runs the elimination. A cron trigger
+  re-checks every 15 minutes as a safety net. Live updates use WebSockets.
+- Nothing else needs creating: no separate database, no secrets. It fits the Workers Free plan.
+
+One-time setup in the Cloudflare dashboard:
+
+1. **Workers & Pages → Create → Import a repository**, connect GitHub and pick this repo.
+2. Project name: `capture-the-world` (it must match `name` in `wrangler.jsonc`).
+3. Build command: `npm ci`. Deploy command: `npx wrangler deploy`. Production branch: `main`.
+4. Deploy. The site is live at `https://capture-the-world.<your-subdomain>.workers.dev`, and every push to
+   `main` redeploys it.
+
+Try the Cloudflare version locally with `npx wrangler dev --var CYCLE_MS:300000` (5-minute days).
+
 ### Tests
 
 ```bash
@@ -57,8 +78,10 @@ npm test
 ## Layout
 
 ```
+cloudflare/        Cloudflare Worker + Durable Object (alarm = UTC scheduler, WebSockets)
 server/
-  index.js        HTTP API, live updates (Server-Sent Events), UTC scheduler
+  index.js        Node server: HTTP, live updates (Server-Sent Events), UTC scheduler
+  api.js          game API shared by Node and Cloudflare
   elimination.js  deciding a day, exactly once
   score.js        survival score, ranking, tiebreaker
   probability.js  elimination-chance model

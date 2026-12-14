@@ -1,7 +1,6 @@
 'use strict';
-const fs = require('node:fs');
-const path = require('node:path');
-const { DatabaseSync } = require('node:sqlite');
+// Storage-agnostic helpers. `db` is anything with prepare(sql).get/all/run and exec(sql):
+// node:sqlite locally (db-node.js), or a Cloudflare Durable Object's SQLite (cloudflare/do-sqlite.js).
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -81,17 +80,11 @@ CREATE TABLE IF NOT EXISTS score_snapshots (
 );
 `;
 
-function open(dbPath) {
-  if (dbPath !== ':memory:') fs.mkdirSync(path.dirname(path.resolve(dbPath)), { recursive: true });
-  const db = new DatabaseSync(dbPath);
-  db.exec('PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 10000; PRAGMA foreign_keys = ON;');
-  db.exec(SCHEMA);
-  return db;
-}
-
 // BEGIN IMMEDIATE takes the write lock up front, so two processes can never
 // both decide the same elimination.
+// A Durable Object is single-threaded and provides its own transactions.
 function tx(db, fn) {
+  if (db.transactionSync) return db.transactionSync(fn);
   db.exec('BEGIN IMMEDIATE');
   try {
     const out = fn();
@@ -111,4 +104,4 @@ function setMeta(db, key, value) {
   db.prepare('INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(key, String(value));
 }
 
-module.exports = { open, tx, getMeta, setMeta };
+module.exports = { SCHEMA, tx, getMeta, setMeta };

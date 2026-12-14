@@ -124,6 +124,6 @@ test('last country standing is crowned and eliminations stop', () => {
   forceAttack(w, fr, 'IT', true, c.end(1) + H);
   const recs = processDue(w.db, w.cfg, c.end(5));
   assert.deepStrictEqual(recs.map((r) => r.code), ['IT']);
-  assert.strictEqual(require('../server/db').getMeta(w.db, 'champion'), 'FR');
+  assert.strictEqual(require('../server/db-node').getMeta(w.db, 'champion'), 'FR');
   assert.throws(() => game.reinforce(w.db, w.cfg, fr, c.end(5)), /game is over/);
 });

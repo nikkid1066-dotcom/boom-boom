@@ -1,6 +1,6 @@
 'use strict';
 const base = require('../server/config');
-const { open, getMeta } = require('../server/db');
+const { open, getMeta } = require('../server/db-node');
 const { seedWorld } = require('../server/countries');
 const game = require('../server/game');
 
