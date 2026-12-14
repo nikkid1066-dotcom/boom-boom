@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Capture the World: Daily Elimination</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8C%8D%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+  <div id="globe"></div>
+  <div class="vignette"></div>
+
+  <!-- GLOBAL COUNTDOWN -->
+  <header id="countdown" class="countdown">
+    <div class="day-badge" id="dayBadge">DAY —</div>
+    <div class="cd-title">NEXT COUNTRY ELIMINATION IN</div>
+    <div class="cd-digits" id="cdDigits" aria-live="off">
+      <span class="d">0</span><span class="d">0</span><span class="sep">:</span><span class="d">0</span><span class="d">0</span><span class="sep">:</span><span class="d">0</span><span class="d">0</span>
+    </div>
+    <div class="cd-sub" id="cdSub">00:00 UTC · every day</div>
+    <div class="cd-stats">
+      <div class="stat"><div class="v" id="stRemaining">—</div><div class="k">Countries remaining</div></div>
+      <div class="stat"><div class="v" id="stEliminated">—</div><div class="k">Countries eliminated</div></div>
+      <div class="stat danger"><div class="v" id="stDanger">—</div><div class="k">Countries in danger</div></div>
+      <div class="stat lead"><div class="v" id="stLeader">—</div><div class="k">Current leading country</div></div>
+    </div>
+  </header>
+
+  <!-- LEFT: DANGER ZONE + PLAYER -->
+  <aside class="panel left">
+    <section>
+      <h2><span class="siren"></span>Danger zone</h2>
+      <p class="hint">Lowest survival scores right now. Last place at 00:00 UTC is eliminated.</p>
+      <ol id="dangerList" class="rows"></ol>
+    </section>
+    <section id="playerBox"></section>
+  </aside>
+
+  <!-- RIGHT: TABS -->
+  <aside class="panel right">
+    <nav class="tabs">
+      <button data-tab="board" class="on">Leaderboard</button>
+      <button data-tab="history">Elimination history</button>
+      <button data-tab="rules">How it works</button>
+    </nav>
+    <div class="tab on" id="tab-board">
+      <input id="search" class="search" placeholder="Search countries…" />
+      <ol id="board" class="rows board"></ol>
+    </div>
+    <div class="tab" id="tab-history"><div id="history"></div></div>
+    <div class="tab" id="tab-rules">
+      <div class="rules">
+        <h3>One country falls every day</h3>
+        <p>At exactly <b>00:00 UTC</b> the server eliminates the surviving country with the lowest <b>survival score</b>. It happens once per day, decided by the server, from recorded battles only.</p>
+        <h3>Survival score (0–100)</h3>
+        <ul>
+          <li><b>40% Territory</b>: tiles held ÷ starting tiles (holding your start = half marks, double it = full marks).</li>
+          <li><b>25% Defence</b>: attacks you repelled today, (held + 1) ÷ (attacks received + 2).</li>
+          <li><b>20% Participation</b>: distinct players who fought for you today, on a log scale against the busiest country.</li>
+          <li><b>15% Battle performance</b>: (attack wins + defences held + 1) ÷ (battles + 2).</li>
+        </ul>
+        <p>Every country starts with the same 10 tiles, so size in the real world doesn't matter. Battle stats reset each day, so everyone gets a fresh chance to climb out of danger.</p>
+        <h3>Ties</h3>
+        <p>Equal scores are broken in this fixed order: fewer tiles, then fewer players, then fewer successful defences, then alphabetical ISO code (the earlier code falls).</p>
+        <h3>After elimination</h3>
+        <p>An eliminated country can't attack or be attacked. Its territory turns neutral and any surviving country can capture it. Its players may join a surviving country.</p>
+        <h3>Elimination chance</h3>
+        <p>The percentage on each dashboard is an <b>estimate, not a prediction</b>. The server simulates 4,000 possible endings to the day: each score drifts randomly by an amount based on how much real scores have moved hour to hour recently, scaled by the time left. The chance is the share of runs where that country finishes last.</p>
+        <h3>No battles, no elimination</h3>
+        <p>If not a single player action is recorded in a day, there is no real data to judge by and nobody is eliminated that day.</p>
+      </div>
+    </div>
+  </aside>
+
+  <div id="ticker" class="ticker"></div>
+
+  <!-- COUNTRY SURVIVAL DASHBOARD -->
+  <div id="dash" class="dash hidden" role="dialog" aria-modal="true">
+    <div class="dash-card">
+      <button class="close" id="dashClose" aria-label="Close">×</button>
+      <div id="dashBody"></div>
+    </div>
+  </div>
+
+  <!-- ELIMINATION ANNOUNCEMENT -->
+  <div id="announce" class="announce hidden">
+    <div class="flashbang"></div>
+    <div class="ann-banner" id="annBanner">A COUNTRY HAS FALLEN</div>
+    <div class="ann-inner">
+      <div class="ann-kicker">⚠ GLOBAL ANNOUNCEMENT ⚠</div>
+      <div class="ann-day" id="annDay"></div>
+      <img class="ann-flag" id="annFlag" alt="" />
+      <div class="ann-name" id="annName"></div>
+      <div class="ann-verdict" id="annVerdict">HAS BEEN ELIMINATED</div>
+      <div class="ann-stats" id="annStats"></div>
+      <button class="btn" id="annClose">Continue</button>
+    </div>
+  </div>
+
+  <script src="/vendor/globe.gl.min.js"></script>
+  <script src="/vendor/topojson-client.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
